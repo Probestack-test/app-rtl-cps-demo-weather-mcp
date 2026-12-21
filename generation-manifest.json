@@ -2,7 +2,7 @@
   "manifestVersion" : "1.0",
   "generatorApiVersion" : "v3",
   "artifactId" : "demo-weather",
-  "artifactVersion" : "1.0.0",
+  "artifactVersion" : "1.0.1",
   "language" : "TYPESCRIPT",
   "languageVersion" : "22",
   "transport" : "STREAMABLE_HTTP",
