@@ -295,7 +295,7 @@ export async function invokeToolForTest(name: string, args: Arguments): Promise<
 }
 
 export function createServer(): McpServer {
-  const server = new McpServer({ name: 'demo-weather', version: '1.0.0' });
+  const server = new McpServer({ name: 'demo-weather', version: '1.0.1' });
   for (const tool of tools) server.registerTool(tool.name, {
     description: tool.description,
     inputSchema: fromJsonSchema(tool.inputSchema),
