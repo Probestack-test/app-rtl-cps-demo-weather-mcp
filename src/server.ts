@@ -11,6 +11,21 @@ const retryEnabled = true; const circuitEnabled = false; const timeoutEnabled = 
 const upstreamAuth: string = 'NONE'; const upstreamApiKeyHeader = 'X-API-Key'; const upstreamApiKeyQuery: string = '';
 let cachedToken: { value: string; clientId: string; expiresAt: number } | undefined;
 function value(args: Arguments, name: string): unknown { return args[name]; }
+// An argument the caller left out takes the default its inputSchema property declares (an OpenAPI
+// parameter's default, for example), so the upstream request carries it. A value the caller sent is
+// kept as it is, null, false, 0 and "" included.
+function withDefaults(tool: any, args: Arguments): Arguments {
+  const properties = tool?.inputSchema?.properties;
+  if (!properties || typeof properties !== 'object' || !args || typeof args !== 'object') return args;
+  let filled: Arguments | undefined;
+  for (const [name, schema] of Object.entries(properties as Record<string, any>)) {
+    if (!schema || typeof schema !== 'object' || !Object.prototype.hasOwnProperty.call(schema, 'default')) continue;
+    if (args[name] !== undefined || schema.default === undefined) continue;
+    filled ??= { ...args };
+    filled[name] = JSON.parse(JSON.stringify(schema.default));
+  }
+  return filled ?? args;
+}
 function encode(v: unknown): string { return encodeURIComponent(String(v)); }
 // One path segment of the upstream URL. "." and ".." are not encoded by encodeURIComponent, and a URL
 // parser would resolve them, so a caller could step out of the path the binding names.
@@ -235,6 +250,7 @@ async function invokeConnector(tool: any, args: Arguments): Promise<unknown> {
 }
 
 async function invoke(tool: any, args: Arguments): Promise<unknown> {
+  args = withDefaults(tool, args);
   if (tool.bindingType === 'BUILTIN') return invokeBuiltin(tool, args);
   if (tool.bindingType === 'DATABASE') return invokeDatabase(tool, args);
   if (tool.bindingType === 'CONNECTOR_SDK') return invokeConnector(tool, args);
